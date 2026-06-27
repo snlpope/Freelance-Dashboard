@@ -1,0 +1,86 @@
+{
+  "settings not used right now": {
+    "check_interval_seconds": 1,
+    "idle_threshold_seconds": 60
+  },
+
+  "categories": {
+    "productive": [
+      "lead finder",
+      "yelp",
+      "api",
+      "time tracker",
+      "timer",
+      "productivity dashboard",
+      "space creators",
+      "spacecreators",
+      "forth",
+      "chatgpt",
+      "sussy",
+      "app",
+      "design",
+      "mobile",
+      "python",
+      "marysville",
+      "seo",
+      "analytics",
+      "wordpress",
+      "roblox",
+      "roblox studio",
+      "business leads"
+    ],
+    "unproductive": [
+      "youtube",
+      "chess",
+      "twitch",
+      "wobbly life",
+      "valorant",
+      "kingdom two crowns",
+      "solarpunk",
+      "xbox",
+      "clone drone",
+      "Powerwash",
+      "Hollow Knight",
+      "escape the backrooms",
+      "apex legends",
+      "dead by daylight"
+    ],
+    "unknown":[
+
+    ]
+  },
+
+  "projects": {
+    "Forth Studio": [
+      "forth",
+      "forth.tv",
+      "dev.forth.tv"
+    ],
+    "Timer App": [
+      "time tracker",
+      "timer",
+      "design",
+      "app",
+      "python",
+      "productivity dashboard"
+    ],
+    "Space Creators": [
+      "space creators",
+      "spacecreators.net",
+      "marysville",
+      "seo",
+      "analytics", 
+      "wordpress"
+    ],
+    "Lead Finder": [
+      "lead finder",
+      "yelp",
+      "api",
+      "business leads"
+    ],
+    "Roblox Game": [
+      "roblox",
+      "roblox studio"
+    ]
+  }
+}

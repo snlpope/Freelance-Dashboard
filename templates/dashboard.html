@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Productivity Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <h2>Tracker</h2>
+
+        <nav>
+            <a class="active">Dashboard</a>
+            <a>Projects</a>
+            <a>History</a>
+            <a>Settings</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <p class="eyebrow">Local Productivity Tracker</p>
+                <h1>Dashboard</h1>
+            </div>
+
+            <form method="get">
+                <select name="range" onchange="this.form.submit()">
+                    <option value="all" {% if selected_range == "all" %}selected{% endif %}>All Time</option>
+                    <option value="today" {% if selected_range == "today" %}selected{% endif %}>Today</option>
+                    <option value="yesterday" {% if selected_range == "yesterday" %}selected{% endif %}>Yesterday</option>
+                    <option value="week" {% if selected_range == "week" %}selected{% endif %}>This Week</option>
+                    <option value="month" {% if selected_range == "month" %}selected{% endif %}>This Month</option>
+                </select>
+            </form>
+        </div>
+
+        <section class="stats-grid">
+            <div class="stat-card total">
+                <div class="stat-header">
+
+                    <div class="stat-icon">
+                        <i data-lucide="clock-3"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <p>Total Time</p>
+
+                        <h2>{{ time_format(data.total_seconds) }}</h2>
+
+                        <small>{{ 100 }}% of tracked time</small>
+                    </div>
+                    
+                </div>
+                <div class="bar">
+                    <div class="stat-progress-fill" style="width: {{ 100 }}%"></div>
+                </div>
+            </div>
+
+            <div class="stat-card productive">
+                <div class="stat-header">
+
+                    <div class="stat-icon">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <p>Productive Time</p>
+
+                        <h2>{{ time_format(data.project_seconds) }}</h2>
+
+                        <small>{{ project_percentage }}% of tracked time</small>
+                    </div>
+                    
+                </div>
+                <div class="bar">
+                    <div class="stat-progress-fill" style="width: {{ project_percentage }}%"></div>
+                </div>
+            </div>
+
+            <div class="stat-card unproductive">
+                <div class="stat-header">
+
+                    <div class="stat-icon">
+                        <i data-lucide="trending-down"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <p>Unproductive Time</p>
+
+                        <h2>{{ time_format(data.unproductive_seconds) }}</h2>
+
+                        <small>{{ unproductive_percentage }}% of tracked time</small>
+                    </div>
+                    
+                </div>
+                <div class="bar">
+                    <div class="stat-progress-fill" style="width: {{ unproductive_percentage }}%"></div>
+                </div>
+            </div>
+
+            <div class="stat-card idle">
+                <div class="stat-header">
+
+                    <div class="stat-icon">
+                        <i data-lucide="coffee"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <p>Idle Time</p>
+
+                        <h2>{{ time_format(data.idle_seconds) }}</h2>
+
+                        <small>{{ idle_percentage }}% of tracked time</small>
+                    </div>
+
+                </div>
+
+                <div class="bar">
+                    <div class="stat-progress-fill" style="width: {{ idle_percentage }}%"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Project Breakdown</h2>
+                    <span>{{ time_format(data.project_seconds) }}</span>
+                </div>
+
+                {% for project in data.projects %}
+                <div class="project-row">
+                    <div class="project-info">
+                        <strong>{{ project.title }}</strong>
+                        <small>{{ project.category }} · {{ project.percent }}%</small>
+                    </div>
+
+                    <div class="bar">
+                        <div style="width: {{ project.percent }}%"></div>
+                    </div>
+
+                    <span>{{ time_format(project.seconds) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="panel donut-panel">
+                <div class="panel-header">
+                    <h2>Time Breakdown</h2>
+                    <span>{{ project_percentage }}% productive</span>
+                </div>
+
+                <div class="donut-wrap">
+                    <div
+                        class="donut"
+                        style="
+                            --productive: {{ project_percentage }};
+                            --unproductive: {{ unproductive_percentage }};
+                            --idle: {{ idle_percentage }};
+                            --unknown: {{ unknown_percentage }};
+                        "
+                    >
+                        <div class="donut-center">
+                            <strong>{{ project_percentage }}%</strong>
+                            <span>Efficiency</span>
+                        </div>
+                    </div>
+
+                    <div class="donut-legend">
+                        <div><span class="dot productive-dot"></span> Productive {{ project_percentage }}%</div>
+                        <div><span class="dot unproductive-dot"></span> Unproductive {{ unproductive_percentage }}%</div>
+                        <div><span class="dot idle-dot"></span> Idle {{ idle_percentage }}%</div>
+                        <div><span class="dot unknown-dot"></span> Unknown {{ unknown_percentage }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Other Activity</h2>
+                    <span>{{ time_format(data.other_seconds) }}</span>
+                </div>
+
+                {% for item in data.others %}
+                <div class="activity-row">
+                    <div>
+                        <strong>{{ item.title }}</strong>
+                        <small>{{ item.category }} · {{ item.percent }}%</small>
+                    </div>
+
+                    <span>{{ time_format(item.seconds) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+</div>
+
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+    lucide.createIcons();
+</script>
+</body>
+</html>
