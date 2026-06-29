@@ -143,3 +143,49 @@ def get_dashboard_summary():
     conn.close()
 
     return results
+
+
+def get_unknown_activity(start_date, end_date):
+    conn = connect()
+    cursor = conn.cursor()
+
+    if start_date and end_date:
+        cursor.execute("""
+            SELECT window_title
+            FROM activity_logs
+            WHERE category='unknown' 
+            AND window_title IS NOT ''
+            AND saved_date BETWEEN ? AND ?
+            GROUP BY window_title
+            ORDER BY window_title
+        """, (start_date, end_date))
+    else: 
+        cursor.execute("""
+            SELECT window_title
+            FROM activity_logs
+            WHERE category='unknown' 
+            AND window_title IS NOT ''
+            GROUP BY window_title
+            ORDER BY window_title
+        """)
+
+    results = cursor.fetchall()
+    conn.close()
+
+    return [row[0] for row in results]
+
+
+def save_unknown_activity(category, project, window_title):
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE activity_logs
+        SET 
+            category=?,
+            project=?
+        WHERE window_title=?
+    """, (category, project, window_title))
+
+    conn.commit()
+    conn.close()

@@ -4,7 +4,7 @@ import win32api
 import win32gui
 import json
 from datetime import datetime, date, timedelta
-from database import setup_database, save_activity, get_summary, get_project_summary, get_others_summary
+from database import setup_database, save_activity, get_summary, get_project_summary, get_others_summary, get_unknown_activity, save_unknown_activity
 
 
 with open("configs.json", "r") as file:
@@ -268,6 +268,35 @@ def group_others(rows):
         final_rows.append(("Others", "Mixed", others_time))
 
     return final_rows
+
+
+def get_review_queue(start_date, end_date):
+    return get_unknown_activity(start_date, end_date)
+
+
+def get_project_names():
+    project_names = ["None"] + list(config["projects"].keys())
+    return project_names
+
+
+def save_unknown(category, window_title, keyword, project=None):
+    if project == "None":
+        project = None
+        
+    save_unknown_activity(category, project, window_title)
+    
+    with open("configs.json", "r") as file:
+        config = json.load(file)
+
+    keyword = keyword.strip()
+
+    if keyword:
+        if keyword not in config["categories"][category]:
+            config["categories"][category].append(keyword)
+
+    with open("configs.json", "w") as file:
+        json.dump(config, file, indent=4)
+
 
 if __name__ == "__main__":
     main()

@@ -194,6 +194,63 @@
                 </div>
                 {% endfor %}
             </div>
+
+            <div class="panel review-panel">
+
+                <div class="panel-header">
+                    <h2>Review Queue</h2>
+                    <span class="muted">{{ review_queue|length }} items</span>
+                </div>
+
+                {% for item in review_queue %}
+
+                <form method="POST" action="/update-review" class="review-row">
+
+                    <input type="hidden" name="window_title" value="{{ item }}">
+
+                    <div class="review-left">
+
+                        <div class="review-dot {{ item.category }}"></div>
+
+                        <div class="review-title">
+                            <strong>{{ item }}</strong>
+
+                            <input
+                                type="text"
+                                name="keyword"
+                                class="review-input"
+                                value=""
+                                placeholder="Edit keyword..."
+                            />
+                        </div>
+
+                    </div>
+
+                    <div class="review-tags">
+
+                        <select name="category" class="review-select category-select {{ item.category }}">
+                            <option value="unknown">Unknown</option>
+                            <option value="unproductive">Unproductive</option>
+                            <option value="productive">Productive</option>
+                        </select>
+
+                        <select name="project" class="review-select project-select">
+                            {% for project in project_names %}
+                                <option value="{{ project }}">{{ project }}</option>
+                            {% endfor %}
+                        </select>
+
+                    </div>
+
+                    <button type="submit" class="review-save">
+                        ✓
+                    </button>
+
+                </form>
+
+                {% endfor %}
+
+            </div>
         </section>
     </main>
 
@@ -204,6 +261,22 @@
 
 <script>
     lucide.createIcons();
+
+    document.querySelectorAll(".review-select").forEach(select => {
+
+    // Skip the project dropdown
+    if (!["unknown", "productive", "unproductive"].includes(select.value))
+        return;
+
+    function updateClass() {
+        select.classList.remove("unknown", "productive", "unproductive");
+        select.classList.add(select.value);
+    }
+
+    updateClass(); // Initial color
+
+    select.addEventListener("change", updateClass);
+    });
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request, Form
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse
-from main import get_summary_data, time_format, get_date_range
+from main import get_summary_data, time_format, get_date_range, save_unknown, get_project_names, get_review_queue
 from datetime import date, timedelta
 from leads_database import show_businesses, update_businesses_status, get_business_count, get_dashboard_stats
 from lead_finder import days_ago, run_scraper
@@ -19,6 +19,8 @@ templates = Jinja2Templates(directory="templates")
 def dashboard(request: Request, range: str ="all"):
     start_date, end_date = get_date_range(range)
     data = get_summary_data(start_date, end_date)
+    project_names = get_project_names()
+    review_queue = get_review_queue(start_date, end_date)
 
     return templates.TemplateResponse(
         "dashboard.html",
@@ -35,9 +37,28 @@ def dashboard(request: Request, range: str ="all"):
             "project_percentage": data["project_percentage"],
             "unproductive_percentage": data["unproductive_percentage"],
             "idle_percentage": data["idle_percentage"],
-            "unknown_percentage": data["unknown_percentage"]
+            "unknown_percentage": data["unknown_percentage"],
+            "project_names": project_names,
+            "review_queue": review_queue
         }
     )
+
+
+@app.post("/save-review")
+def save_review(window_title: str = Form(...), keyword: str = Form(...), category: str = Form(...), project: str = Form(...)):
+    save_unknown(category, window_title, keyword, project)
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/update-review")
+def update_review(
+    window_title: str = Form(...),
+    keyword: str = Form(...),
+    category: str = Form(...),
+    project: str = Form(...)
+):
+    save_unknown(category, window_title, keyword, project)
+    return RedirectResponse("/", status_code=303)
 
 
 #LEADS APP
