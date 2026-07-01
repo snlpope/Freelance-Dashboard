@@ -270,7 +270,6 @@ def group_others(rows):
     return final_rows
 
 
-
 def group_review_queue(rows):
     final_review_row = []
     for name, seconds in rows:
@@ -280,7 +279,6 @@ def group_review_queue(rows):
             final_review_row.append(name)
 
     return final_review_row
-
 
 
 def get_review_queue(start_date, end_date):
@@ -307,6 +305,10 @@ def save_unknown(category, window_title, keyword, project=None):
     if keyword:
         if keyword not in config["categories"][category]:
             config["categories"][category].append(keyword)
+
+        if project:
+            if keyword not in config["projects"][project]:
+                config["projects"][project].append(keyword)
 
     with open("configs.json", "w") as file:
         json.dump(config, file, indent=4)

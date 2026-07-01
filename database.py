@@ -161,7 +161,7 @@ def get_unknown_activity(start_date, end_date):
         """, (start_date, end_date))
     else: 
         cursor.execute("""
-            SELECT window_title
+            SELECT window_title, SUM(seconds) 
             FROM activity_logs
             WHERE category='unknown' 
             AND window_title IS NOT ''
