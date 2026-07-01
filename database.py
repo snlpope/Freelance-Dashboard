@@ -151,7 +151,7 @@ def get_unknown_activity(start_date, end_date):
 
     if start_date and end_date:
         cursor.execute("""
-            SELECT window_title
+            SELECT window_title, SUM(seconds) 
             FROM activity_logs
             WHERE category='unknown' 
             AND window_title IS NOT ''
@@ -172,7 +172,7 @@ def get_unknown_activity(start_date, end_date):
     results = cursor.fetchall()
     conn.close()
 
-    return [row[0] for row in results]
+    return results
 
 
 def save_unknown_activity(category, project, window_title):
@@ -186,6 +186,22 @@ def save_unknown_activity(category, project, window_title):
             project=?
         WHERE window_title=?
     """, (category, project, window_title))
+
+    conn.commit()
+    conn.close()
+
+
+
+#Used to delete random projects or future items in DB
+def update_weird_project():
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        DELETE FROM activity_logs
+        WHERE window_title = '';
+    """)
+    
 
     conn.commit()
     conn.close()

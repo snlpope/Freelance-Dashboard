@@ -4,7 +4,7 @@ import win32api
 import win32gui
 import json
 from datetime import datetime, date, timedelta
-from database import setup_database, save_activity, get_summary, get_project_summary, get_others_summary, get_unknown_activity, save_unknown_activity
+from database import setup_database, save_activity, get_summary, get_project_summary, get_others_summary, get_unknown_activity, save_unknown_activity, update_weird_project
 
 
 with open("configs.json", "r") as file:
@@ -214,7 +214,7 @@ def user_is_idle():
 def get_active_window():
     window = gw.getActiveWindow()
 
-    if window is None: 
+    if window is None or not window.title: 
         return "No Active Window"
     
     return window.title
@@ -270,8 +270,22 @@ def group_others(rows):
     return final_rows
 
 
+
+def group_review_queue(rows):
+    final_review_row = []
+    for name, seconds in rows:
+        if seconds < 60:
+            pass
+        else:
+            final_review_row.append(name)
+
+    return final_review_row
+
+
+
 def get_review_queue(start_date, end_date):
-    return get_unknown_activity(start_date, end_date)
+    review_rows = get_unknown_activity(start_date, end_date)
+    return group_review_queue(review_rows)
 
 
 def get_project_names():
@@ -282,7 +296,7 @@ def get_project_names():
 def save_unknown(category, window_title, keyword, project=None):
     if project == "None":
         project = None
-        
+
     save_unknown_activity(category, project, window_title)
     
     with open("configs.json", "r") as file:
