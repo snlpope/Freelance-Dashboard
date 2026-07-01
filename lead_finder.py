@@ -2,11 +2,15 @@ from leads_database import setup_database, save_activity, show_businesses, updat
 from datetime import date
 import os
 import requests
+from dotenv import load_dotenv
 
 
-terms = ["landscaping", "junk removal", "roofing", "plumbing"]
-cities = ["Modesto, CA", "Turlock, CA", "Manteca, CA", "Stockton, CA"]\
+load_dotenv()
 
+
+terms = ["landscaping", "junk removal"] # , "roofing", "plumbing"
+cities = ["Modesto, CA"] # , "Turlock, CA", "Manteca, CA", "Stockton, CA"
+ 
 def fake_yelp_search(term, city):
     return [
         {
@@ -22,7 +26,7 @@ def fake_yelp_search(term, city):
             "url": "https://www.yelp.com/biz/modesto-lawn-pros"
         },
         {
-            "id": "fake_005",
+            "id": "fake_005","junk removal"
             "name": "Test Landscaping Co",
             "display_phone": "(209) 555-1234",
             "url": "https://www.yelp.com/biz/test-landscaping"
@@ -104,7 +108,7 @@ def fake_yelp_search(term, city):
 
 YELP_API_KEY = os.getenv("YELP_API_KEY")
 
-def fetch_yelp_businesses(term, city, limit=20):
+def fetch_yelp_businesses(term, city, limit=20, offset=0):
     url = "https://api.yelp.com/v3/businesses/search"
 
     headers = {
@@ -114,7 +118,8 @@ def fetch_yelp_businesses(term, city, limit=20):
     params = {
         "term": term,
         "location": city,
-        "limit": limit
+        "limit": limit,
+        "offset": offset
     }
 
     response = requests.get(url, headers=headers, params=params)
@@ -149,17 +154,31 @@ def run_auto_search():
 
 
 def run_search(term, city):
-    businesses = fake_yelp_search(term, city)
-
     total_added = 0
+    total_found = 0
 
-    for business in businesses: 
-        added = save_activity(business, term, city)
-        total_added += added
+    # Yelp can return up to 240 total for one search.
+    for offset in range(0, 240, 50):
+        limit = min(50, 240 - offset)
+        businesses = fetch_yelp_businesses(term, city, limit=limit, offset=offset)
 
-    print(f"Search complete.")
-    print(f"Found: {len(businesses)}")
-    print(f"New businesses added: {total_added}")    
+        if not businesses:
+            break
+
+        total_found += len(businesses)
+
+        for business in businesses:
+            added = save_activity(business, term, city)
+            total_added += added
+
+        if len(businesses) < 50:
+            break
+
+    print("Search complete.")
+    print(f"Category: {term}")
+    print(f"City: {city}")
+    print(f"Found: {total_found}")
+    print(f"New businesses added: {total_added}")
 
 
 def days_ago(created_at):
@@ -189,7 +208,7 @@ def run_scraper():
     for category in terms:
         for city in cities:
             if searches_already_done(category, city):
-                continue
+                print(f"Category: {category} | City: {city}")
             else:
                 run_search(category, city)
                 save_search(category, city)

@@ -45,10 +45,10 @@ def save_activity(business, category, city):
     conn = connect()
     cursor = conn.cursor()
 
-    yelp_id = business.get("id")
+    yelp_id = business.get("yelp_id") or business.get("id")
     name = business.get("name")
     phone = business.get("display_phone") or business.get("phone")
-    yelp_url = business.get("url")
+    yelp_url = business.get("yelp_url") or business.get("url")
     created = date.today().isoformat()
 
     cursor.execute("""
