@@ -2,11 +2,12 @@ from fastapi import FastAPI, Request, Form
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse
-from main import get_summary_data, time_format, get_date_range, save_unknown, get_project_names, get_review_queue
+from main import get_summary_data, time_format, get_date_range, save_unknown, get_project_names, get_review_queue, main, run_tracker
 from datetime import date, timedelta
 from leads_database import show_businesses, update_businesses_status, get_business_count, get_dashboard_stats
 from lead_finder import days_ago, run_scraper
 from threading import Thread
+import threading 
 
 import database
 
@@ -14,6 +15,10 @@ app = FastAPI()
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
+
+tracker_thread = None
+tracker_running = False
+stop_event = threading.Event()
 
 
 @app.get("/")
@@ -31,6 +36,7 @@ def dashboard(request: Request, range: str ="all"):
             "data": data,
             "time_format": time_format,
             "request": request, 
+            "tracker_running": tracker_running,
             "total_time": time_format(data["total_seconds"]),
             "project_time": time_format(data["project_seconds"]),
             "other_time": time_format(data["other_seconds"]),
@@ -62,6 +68,39 @@ def update_review(
 ):
     save_unknown(category, window_title, keyword, project)
     return RedirectResponse("/", status_code=303)
+
+
+@app.post("/tracker/start")
+def start_tracker():
+    global tracker_thread, tracker_running
+
+    if not tracker_running:
+        stop_event.clear()
+
+        tracker_thread = threading.Thread(
+            target=run_tracker,
+            args=(stop_event,),
+            daemon=True
+        )
+
+        tracker_thread.start()
+        tracker_running = True
+
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/tracker/pause")
+def pause_tracker():
+    global tracker_running
+
+    stop_event.set()
+    tracker_running = False
+
+    return RedirectResponse("/", status_code=303)
+
+
+
+
 
 
 #LEADS APP

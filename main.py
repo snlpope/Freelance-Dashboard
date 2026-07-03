@@ -314,5 +314,42 @@ def save_unknown(category, window_title, keyword, project=None):
         json.dump(config, file, indent=4)
 
 
+def run_tracker(stop_event):
+    setup_database()
+    current_title = None
+    current_category = None
+    current_project = None
+    block_seconds = 1
+    
+    try:
+        while not stop_event.is_set():
+            title = get_active_window()
+            general_title, category = find_activity(title)
+            
+            if general_title != "idle":
+                project = find_project(title)
+            else:
+                project = None
+            
+            if current_title == None:
+                current_title = general_title
+                current_category = category
+                current_project = project  
+            elif current_title == general_title and current_category == category and current_project == project:
+                block_seconds += 1
+            else:
+                save_activity(current_title, current_project, current_category, block_seconds, date.today().isoformat())
+                current_title = general_title
+                current_category = category
+                current_project = project
+                block_seconds = 1
+
+            time.sleep(1)
+
+    finally:
+        if current_title is not None and block_seconds > 0:
+            save_activity(current_title, current_project, current_category, block_seconds, date.today().isoformat())
+
+
 if __name__ == "__main__":
     main()

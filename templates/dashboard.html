@@ -17,6 +17,51 @@
             <a href="/leads">Leads</a>
         </nav>
 
+        <div class="sidebar-status-card tracker-status-card">
+
+        <div class="status-label">Tracker Status</div>
+
+        <div class="status-row">
+            <div>
+                {% if tracker_running %}
+                    <div class="status-title">Running</div>
+                    <div class="status-subtext">Tracking your activity</div>
+                {% else %}
+                    <div class="status-title">Paused</div>
+                    <div class="status-subtext">Not tracking right now</div>
+                {% endif %}
+            </div>
+
+            {% if tracker_running %}
+                <span class="status-dot-runner status-running"></span>
+            {% else %}
+                <span class="status-dot-runner status-idle"></span>
+            {% endif %}
+        </div>
+
+        <div class="status-mini-stats">
+            <div>
+                <span>{{ total_time or "0m" }}</span>
+                <small>Tracked today</small>
+            </div>
+        </div>
+
+        {% if tracker_running %}
+            <form action="/tracker/pause" method="post">
+                <button class="sidebar-run-btn tracker-pause-btn" type="submit">
+                    ⏸ Pause Tracking
+                </button>
+            </form>
+        {% else %}
+            <form action="/tracker/start" method="post">
+                <button class="sidebar-run-btn tracker-start-btn" type="submit">
+                    ▷ Start Tracking
+                </button>
+            </form>
+        {% endif %}
+
+    </div>
+
         <div class="sidebar-status-card leads-status-card">
 
             <div class="status-label">Leads Status</div>
@@ -52,17 +97,36 @@
                 <p class="eyebrow">Local Productivity Tracker</p>
                 <h1>Dashboard</h1>
             </div>
+            
+            <div class="dashboard-controls">
+                <div class="sidebar-tracker-control">
+                    {% if tracker_running %}
+                        <form method="POST" action="/tracker/pause">
+                            <button type="submit" class="tracker-toggle pause">
+                                ⏸ Pause Tracking
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="POST" action="/tracker/start">
+                            <button type="submit" class="tracker-toggle start">
+                                ▶ Start Tracking
+                            </button>
+                        </form>
+                    {% endif %}
 
-            <form method="get">
-                <select name="range" onchange="this.form.submit()">
-                    <option value="today" {% if selected_range == "today" %}selected{% endif %}>Today</option>
-                    <option value="yesterday" {% if selected_range == "yesterday" %}selected{% endif %}>Yesterday</option>
-                    <option value="week" {% if selected_range == "week" %}selected{% endif %}>This Week</option>
-                    <option value="month" {% if selected_range == "month" %}selected{% endif %}>This Month</option>
-                    <option value="all" {% if selected_range == "all" %}selected{% endif %}>All Time</option>
-                </select>
-            </form>
+                </div>
+                
 
+                <form method="get">
+                    <select name="range" onchange="this.form.submit()">
+                        <option value="today" {% if selected_range == "today" %}selected{% endif %}>Today</option>
+                        <option value="yesterday" {% if selected_range == "yesterday" %}selected{% endif %}>Yesterday</option>
+                        <option value="week" {% if selected_range == "week" %}selected{% endif %}>This Week</option>
+                        <option value="month" {% if selected_range == "month" %}selected{% endif %}>This Month</option>
+                        <option value="all" {% if selected_range == "all" %}selected{% endif %}>All Time</option>
+                    </select>
+                </form>
+            </div>
         </div>
 
         <section class="stats-grid">
