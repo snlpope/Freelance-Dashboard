@@ -6,6 +6,7 @@ from main import get_summary_data, time_format, get_date_range, save_unknown, ge
 from datetime import date, timedelta
 from leads_database import show_businesses, update_businesses_status, get_business_count, get_dashboard_stats
 from lead_finder import days_ago, run_scraper
+from threading import Thread
 
 import database
 
@@ -21,10 +22,12 @@ def dashboard(request: Request, range: str ="all"):
     data = get_summary_data(start_date, end_date)
     project_names = get_project_names()
     review_queue = get_review_queue(start_date, end_date)
+    stats = get_dashboard_stats()
 
     return templates.TemplateResponse(
         "dashboard.html",
         {
+            "stats": stats,
             "data": data,
             "time_format": time_format,
             "request": request, 
@@ -32,7 +35,7 @@ def dashboard(request: Request, range: str ="all"):
             "project_time": time_format(data["project_seconds"]),
             "other_time": time_format(data["other_seconds"]),
             "projects": data["projects"],
-            "others": data["projects"],
+            "others": data["others"],
             "selected_range": range,
             "project_percentage": data["project_percentage"],
             "unproductive_percentage": data["unproductive_percentage"],
@@ -104,7 +107,6 @@ def change_status(business_id: int, status: str = Form(...)):
 
 @app.post("/run-scraper")
 def run_scraper_route():
-    print("RAN BUTTON CLICKED")
-    run_scraper()   
+    Thread(target=run_scraper, daemon=True).start()
 
     return RedirectResponse("/leads", status_code=303)

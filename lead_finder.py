@@ -8,8 +8,22 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-terms = ["landscaping", "junk removal"] # , "roofing", "plumbing"
-cities = ["Modesto, CA"] # , "Turlock, CA", "Manteca, CA", "Stockton, CA"
+terms = ["landscaping", "junk removal", "roofing", "plumbing",
+    "electrician",
+    "HVAC",
+    "painting",
+    "concrete contractor",
+    "tree service",
+    "fence contractor",
+    "deck builder",
+    "pressure washing",
+    "pool service",
+    "garage door repair",
+    "pest control",
+    "flooring contractor",
+    "remodeling contractor",
+    "window cleaning"] 
+cities = ["Modesto, CA", "Turlock, CA", "Manteca, CA", "Stockton, CA", "Tracy, CA", "Sacramento, CA"] 
 
 
 YELP_API_KEY = os.getenv("YELP_API_KEY")

@@ -16,6 +16,34 @@
             <a>Timeline</a>
             <a href="/leads">Leads</a>
         </nav>
+
+        <div class="sidebar-status-card leads-status-card">
+
+            <div class="status-label">Leads Status</div>
+
+            <div class="status-row">
+                <div>
+                    <div class="status-title">Idle</div>
+                    <div class="status-subtext">Ready to scrape</div>
+                </div>
+
+                <span class="status-dot-runner status-idle"></span>
+            </div>
+
+            <div class="status-mini-stats">
+                <div>
+                    <span>{{ stats["total"] or 0 }}</span>
+                    <small>Total leads</small>
+                </div>
+            </div>
+
+            <form action="/run-scraper" method="post">
+                <button class="sidebar-run-btn" type="submit">
+                    ▷ Run Scraper
+                </button>
+            </form>
+
+        </div>
     </aside>
 
     <main class="main">
@@ -27,13 +55,14 @@
 
             <form method="get">
                 <select name="range" onchange="this.form.submit()">
-                    <option value="all" {% if selected_range == "all" %}selected{% endif %}>All Time</option>
                     <option value="today" {% if selected_range == "today" %}selected{% endif %}>Today</option>
                     <option value="yesterday" {% if selected_range == "yesterday" %}selected{% endif %}>Yesterday</option>
                     <option value="week" {% if selected_range == "week" %}selected{% endif %}>This Week</option>
                     <option value="month" {% if selected_range == "month" %}selected{% endif %}>This Month</option>
+                    <option value="all" {% if selected_range == "all" %}selected{% endif %}>All Time</option>
                 </select>
             </form>
+
         </div>
 
         <section class="stats-grid">
