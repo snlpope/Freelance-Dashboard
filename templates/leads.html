@@ -221,12 +221,12 @@
                 </div>
 
                 <div class="card-section card-status">
-                    <form method="post" action="/leads/{{ business[0] }}/status/">
+                    <form class="ajax-form" method="post" action="/leads/{{ business[0] }}/status/">
                         <div class="status-wrapper {{ business[9] }}">
                             <span class="status-dot"></span>
 
                             <select name="status"
-                                    onchange="this.form.submit()"
+                                    onchange="this.form.requestSubmit()"
                                     class="status-dropdown {{ business[9] }}">
                                 <option value="not_done" {% if business[9] == "not_done" %}selected{% endif %}>New</option>
                                 <option value="emailed" {% if business[9] == "emailed" %}selected{% endif %}>Contacted</option>
@@ -260,6 +260,39 @@
 
 <script>
     lucide.createIcons();
+
+    document.querySelectorAll(".ajax-form").forEach(form => {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+
+            const response = await fetch(form.action, {
+                method: form.method,
+                body: formData
+            });
+
+            if (!response.ok) {
+                alert("Something went wrong.");
+                return;
+            }
+
+            // Get the newly selected status
+            const status = form.querySelector("select").value;
+
+            // Elements to recolor
+            const wrapper = form.querySelector(".status-wrapper");
+            const dropdown = form.querySelector(".status-dropdown");
+
+            // Remove old status classes
+            wrapper.classList.remove("not_done", "emailed", "no_good");
+            dropdown.classList.remove("not_done", "emailed", "no_good");
+
+            // Add the new one
+            wrapper.classList.add(status);
+            dropdown.classList.add(status);
+        });
+    });
 </script>
 
 </body>

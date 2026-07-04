@@ -22,7 +22,7 @@ stop_event = threading.Event()
 
 
 @app.get("/")
-def dashboard(request: Request, range: str ="all"):
+def dashboard(request: Request, range: str ="today"):
     start_date, end_date = get_date_range(range)
     data = get_summary_data(start_date, end_date)
     project_names = get_project_names()

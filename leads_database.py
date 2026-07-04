@@ -233,3 +233,4 @@ def save_search(category, city):
 
     conn.commit()
     conn.close()
+
