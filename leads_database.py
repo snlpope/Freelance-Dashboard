@@ -144,25 +144,6 @@ def update_businesses_status(business_id, status):
     conn.close()
 
 
-def get_business_count(status):
-    conn = connect()
-    cursor = conn.cursor()
-
-    if status == "all":
-        cursor.execute("SELECT COUNT(*) FROM businesses")
-    else:
-        cursor.execute(
-            "SELECT COUNT(*) FROM businesses WHERE status = ?",
-            (status,)
-        )
-
-    count = cursor.fetchone()[0]
-
-    conn.close()
-
-    return count
-
-
 def get_dashboard_stats():
     conn = connect()
     cursor = conn.cursor()
@@ -234,3 +215,42 @@ def save_search(category, city):
     conn.commit()
     conn.close()
 
+def get_business_count(status, search):
+    conn = connect()
+    cursor = conn.cursor()
+
+    search = search or ""
+    search = f"%{search}%"
+
+    if status == "all":
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM businesses
+            WHERE
+                name LIKE ?
+                OR phone LIKE ?
+                OR website LIKE ?
+                OR email LIKE ?
+                OR category LIKE ?
+                OR city LIKE ?
+        """, (search, search, search, search, search, search))
+    else:
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM businesses
+            WHERE status = ?
+            AND (
+                name LIKE ?
+                OR phone LIKE ?
+                OR website LIKE ?
+                OR email LIKE ?
+                OR category LIKE ?
+                OR city LIKE ?
+            )
+        """, (status, search, search, search, search, search, search))
+
+    count = cursor.fetchone()[0]
+    
+    conn.close()
+
+    return count

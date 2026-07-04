@@ -817,7 +817,7 @@ button:disabled {
     justify-content: center;
     align-items: center;
     gap: 18px;
-    margin: 26px 0;
+    margin: 8px 0;
 }
 
 .pagination a {
@@ -1390,4 +1390,36 @@ i[data-lucide] {
 
 .sidebar-run-btn:hover {
     background: #3b82f6;
+}
+
+.pagination .page-jump-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pagination .page-jump-input {
+    width: 70px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #263244;
+    background: #0f172a;
+    color: white;
+}
+
+.pagination .page-jump-btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.page-summary {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+    margin-top: 10px;
 }

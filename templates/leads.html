@@ -240,6 +240,10 @@
             {% endfor %}
         </section>
 
+        <div class="page-summary">
+            Showing {{ start_business }}–{{ end_business }} of {{ total_count }} businesses
+        </div>
+
         <div class="pagination">
                 {% if page > 1 %}
                     <a href="/leads?status={{ current_status }}&search={{ search }}&page={{ page - 1 }}">
@@ -247,7 +251,22 @@
                     </a>
                 {% endif %}
 
-                <span>Page {{ page }}</span>
+                <form class="page-jump-form" method="get" action="/leads">
+                    <input type="hidden" name="status" value="{{ current_status }}">
+                    <input type="hidden" name="search" value="{{ search }}">
+
+                    <label>
+                        Page
+                        <input
+                            type="number"
+                            name="page"
+                            min="1"
+                            max="{{ total_pages }}"
+                            value="{{ page }}"
+                            class="page-jump-input">
+                        of {{ total_pages }}
+                    </label>
+                </form>
 
                 {% if businesses|length == 10 %}
                     <a href="/leads?status={{ current_status }}&search={{ search }}&page={{ page + 1 }}">

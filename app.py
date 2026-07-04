@@ -4,10 +4,11 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import RedirectResponse
 from main import get_summary_data, time_format, get_date_range, save_unknown, get_project_names, get_review_queue, main, run_tracker
 from datetime import date, timedelta
-from leads_database import show_businesses, update_businesses_status, get_business_count, get_dashboard_stats
+from leads_database import show_businesses, update_businesses_status, get_business_count, get_dashboard_stats, get_business_count
 from lead_finder import days_ago, run_scraper
 from threading import Thread
 import threading 
+import math
 
 import database
 
@@ -103,18 +104,25 @@ def pause_tracker():
 
 
 
-#LEADS APP
+#LEADS APP -----------------------------------------------------------------
 templates.env.filters["days_ago"] = days_ago
 
 @app.get("/leads")
 def leads_page(request: Request, status: str = "all", page: int = 1, search: str = ""):
     per_page = 10
+    total_count = get_business_count(status, search)
+    total_pages = math.ceil(total_count / per_page)
+
+    page = max(1, min(page, total_pages or 1))
     offset = (page-1) * per_page
 
-    total_count = get_business_count("all")
-    not_done_count = get_business_count("not_done")
-    emailed_count = get_business_count("emailed")
-    no_good_count = get_business_count("no_good")
+    total_count = get_business_count("all", search)
+    not_done_count = get_business_count("not_done", search)
+    emailed_count = get_business_count("emailed", search)
+    no_good_count = get_business_count("no_good", search)
+
+    start_business = offset + 1
+    end_business = min(offset + per_page, total_count)
 
     stats = get_dashboard_stats()
 
@@ -128,6 +136,9 @@ def leads_page(request: Request, status: str = "all", page: int = 1, search: str
          "current_status": status,
          "page": page,
          "search": search,
+         "total_pages": total_pages,
+         "start_business": start_business,
+         "end_business": end_business,
 
          "total_count": total_count,
          "not_done_count": not_done_count,
