@@ -33,7 +33,12 @@
             "Freelance",
             "Backend",
             "Backend Development",
-            "Backend Development Plan"
+            "Backend Development Plan",
+            "website",
+            "Logan",
+            "Pope",
+            "Logan Pope",
+            "Services"
         ],
         "unproductive": [
             "youtube",
@@ -58,7 +63,11 @@
             "Backrooms",
             "ATM",
             "Abiotic Factor",
-            "Theepope"
+            "Theepope",
+            "Ark",
+            "Pal",
+            "Ark:",
+            "Palworld"
         ],
         "unknown": []
     },
@@ -86,8 +95,7 @@
             "spacecreators.net",
             "marysville",
             "seo",
-            "analytics",
-            "wordpress"
+            "analytics"
         ],
         "Lead Finder": [
             "lead finder",
@@ -98,6 +106,14 @@
         "Roblox Game": [
             "roblox",
             "roblox studio"
+        ],
+        "Portfolio Site": [
+            "website",
+            "Logan",
+            "Pope",
+            "Logan Pope",
+            "Services",
+            "wordpress"
         ]
     }
 }

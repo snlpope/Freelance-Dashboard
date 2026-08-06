@@ -24,7 +24,9 @@ def setup_database():
         category TEXT,
         city TEXT,
         status TEXT DEFAULT 'not_done',
-        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        rating REAL,
+        is_closed INTEGER DEFAULT 0
     )
     """)
 
@@ -50,12 +52,14 @@ def save_activity(business, category, city):
     phone = business.get("display_phone") or business.get("phone")
     yelp_url = business.get("yelp_url") or business.get("url")
     created = date.today().isoformat()
+    rating = business.get("rating")
+    is_closed = business.get("is_closed", False)
 
     cursor.execute("""
-        INSERT OR IGNORE INTO businesses (yelp_id, name, phone, yelp_url, website, email, category, city, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR IGNORE INTO businesses (yelp_id, name, phone, yelp_url, website, email, category, city, rating, is_closed, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
-        yelp_id, name, phone, yelp_url, None, None, category, city, created
+        yelp_id, name, phone, yelp_url, None, None, category, city, rating, is_closed, created
     ))
 
     added = cursor.rowcount
@@ -115,17 +119,8 @@ def update_businesses():
     conn = connect()
     cursor = conn.cursor()
 
-    created = date.today().isoformat()
-
-    try:
-        cursor.execute("""
-            UPDATE businesses
-            SET created_at = ?
-            WHERE created_at IS not NULL
-        """, (created,))
-    except:
-        print("e")
-
+    cursor.execute("ALTER TABLE businesses ADD COLUMN rating REAL")
+    cursor.execute("ALTER TABLE businesses ADD COLUMN is_closed INTEGER DEFAULT 0")
     conn.commit()
     conn.close()
 

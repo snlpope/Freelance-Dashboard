@@ -1,7 +1,6 @@
 import time
 import pygetwindow as gw
 import win32api
-import win32gui
 import json
 from datetime import datetime, date, timedelta
 from database import setup_database, save_activity, get_summary, get_project_summary, get_others_summary, get_unknown_activity, save_unknown_activity, update_weird_project
@@ -159,7 +158,7 @@ def get_summary_data(start_date = None, end_date = None):
         })
 
     for title, category, seconds in final_rows:
-        if other_seconds > 0:
+        if active_seconds > 0:
             percent = round(seconds/active_seconds*100, 1)
         else:
             percent = 0
@@ -205,7 +204,8 @@ def user_is_idle():
     last_input = win32api.GetLastInputInfo()
     current_time = win32api.GetTickCount()
 
-    idle_ms = current_time - last_input
+    current_time_32 = current_time & 0xFFFFFFFF
+    idle_ms = (current_time_32 - last_input) & 0xFFFFFFFF
     idle_s = idle_ms / 1000
 
     return idle_s >= 180
@@ -315,6 +315,7 @@ def save_unknown(category, window_title, keyword, project=None):
 
 
 def run_tracker(stop_event):
+
     setup_database()
     current_title = None
     current_category = None
@@ -325,7 +326,7 @@ def run_tracker(stop_event):
         while not stop_event.is_set():
             title = get_active_window()
             general_title, category = find_activity(title)
-            
+      
             if general_title != "idle":
                 project = find_project(title)
             else:

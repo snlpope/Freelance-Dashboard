@@ -8,22 +8,55 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-terms = ["landscaping", "junk removal", "roofing", "plumbing",
+terms = [
+    "landscaping",
+    "junk removal",
+    "roofing",
+    "plumbing",
     "electrician",
     "HVAC",
+    "general contractor",
+    "remodeling contractor",
+    "handyman",
     "painting",
     "concrete contractor",
-    "tree service",
+    "flooring contractor",
     "fence contractor",
-    "deck builder",
+    "tree service",
     "pressure washing",
+    "window cleaning",
+    "house cleaning",
+    "carpet cleaning",
     "pool service",
     "garage door repair",
     "pest control",
-    "flooring contractor",
-    "remodeling contractor",
-    "window cleaning"] 
-cities = ["Modesto, CA", "Turlock, CA", "Manteca, CA", "Stockton, CA", "Tracy, CA", "Sacramento, CA"] 
+    "locksmith",
+    "gutter cleaning",
+    "drywall contractor",
+    "tile contractor",
+    "cabinet maker",
+    "countertop contractor",
+    "epoxy flooring",
+    "excavating contractor",
+    "demolition contractor",
+    "asphalt contractor",
+    "masonry contractor",
+    "septic service",
+    "water damage restoration",
+    "mold remediation",
+    "chimney sweep",
+    "insulation contractor",
+    "glass repair",
+    "commercial cleaning",
+    "janitorial service",
+    "welding",
+    "metal fabricator",
+    "dumpster rental",
+    "auto detailing",
+    "mobile mechanic",
+    "towing service"
+]
+cities = ["Modesto, CA", "Turlock, CA", "Manteca, CA", "Stockton, CA", "Tracy, CA", "Sacramento, CA", "Ceres, CA", "Riverbank, CA", "Oakdale, CA", "Escalon, CA", "Ripon, CA", "Salida, CA", "Livermore, CA", "Pleasanton, CA", "Dublin, CA", "San Jose, CA", "Walnut Creek, CA", "Fremont, CA", "Concord, CA", "San Fransisco, CA"] 
 
 
 YELP_API_KEY = os.getenv("YELP_API_KEY")
@@ -59,6 +92,8 @@ def fetch_yelp_businesses(term, city, limit=20, offset=0):
             "email": None,
             "category": term,
             "city": city,
+            "rating": item.get("rating"),
+            "is_closed":item.get("is_closed", False)
         }
 
         businesses.append(business)

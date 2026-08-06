@@ -75,7 +75,7 @@ def update_review(
 def start_tracker():
     global tracker_thread, tracker_running
 
-    if not tracker_running:
+    if tracker_thread is None or not tracker_thread.is_alive():
         stop_event.clear()
 
         tracker_thread = threading.Thread(
@@ -86,6 +86,10 @@ def start_tracker():
 
         tracker_thread.start()
         tracker_running = True
+
+        print("Tracker started:", tracker_thread.is_alive())
+    else:
+        print("Tracker already running")
 
     return RedirectResponse("/", status_code=303)
 
@@ -109,6 +113,7 @@ templates.env.filters["days_ago"] = days_ago
 
 @app.get("/leads")
 def leads_page(request: Request, status: str = "all", page: int = 1, search: str = ""):
+    start_date, end_date = get_date_range("today")
     per_page = 10
     total_count = get_business_count(status, search)
     total_pages = math.ceil(total_count / per_page)
@@ -125,6 +130,7 @@ def leads_page(request: Request, status: str = "all", page: int = 1, search: str
     end_business = min(offset + per_page, total_count)
 
     stats = get_dashboard_stats()
+    data = get_summary_data(start_date, end_date)
 
     businesses = show_businesses(status, search, per_page, offset)
 
@@ -145,6 +151,8 @@ def leads_page(request: Request, status: str = "all", page: int = 1, search: str
          "emailed_count": emailed_count,
          "no_good_count": no_good_count,
          "stats": stats,
+         "tracker_running": tracker_running,
+         "total_time": time_format(data["total_seconds"])
         }
     )
 

@@ -17,32 +17,79 @@
             <a class="active" href="/leads">Leads</a>
         </nav>
 
-        <div class="sidebar-status-card leads-status-card">
+        <div class="sidebar-bottom">
+            <div class="sidebar-status-card tracker-status-card">
 
-            <div class="status-label">Leads Status</div>
+                <div class="status-label">Tracker Status</div>
 
-            <div class="status-row">
-                <div>
-                    <div class="status-title">Idle</div>
-                    <div class="status-subtext">Ready to scrape</div>
-                </div>
+                    <div class="status-row">
+                        <div>
+                            {% if tracker_running %}
+                                <div class="status-title">Running</div>
+                                <div class="status-subtext">Tracking your activity</div>
+                            {% else %}
+                                <div class="status-title">Paused</div>
+                                <div class="status-subtext">Not tracking right now</div>
+                            {% endif %}
+                        </div>
 
-                <span class="status-dot-runner status-idle"></span>
+                        {% if tracker_running %}
+                            <span class="status-dot-runner status-running"></span>
+                        {% else %}
+                            <span class="status-dot-runner status-idle"></span>
+                        {% endif %}
+                    </div>
+
+                    <div class="status-mini-stats">
+                        <div>
+                            <span>{{ total_time or "0m" }}</span>
+                            <small>Tracked today</small>
+                        </div>
+                    </div>
+
+                    {% if tracker_running %}
+                        <form action="/tracker/pause" method="post">
+                            <button class="sidebar-run-btn tracker-pause-btn" type="submit">
+                                ⏸ Pause Tracking
+                            </button>
+                        </form>
+                    {% else %}
+                        <form action="/tracker/start" method="post">
+                            <button class="sidebar-run-btn tracker-start-btn" type="submit">
+                                ▷ Start Tracking
+                            </button>
+                        </form>
+                    {% endif %}
+
             </div>
 
-            <div class="status-mini-stats">
-                <div>
-                    <span>{{ stats["total"] or 0 }}</span>
-                    <small>Total leads</small>
+            <div class="sidebar-status-card leads-status-card">
+
+                <div class="status-label">Leads Status</div>
+
+                <div class="status-row">
+                    <div>
+                        <div class="status-title">Idle</div>
+                        <div class="status-subtext">Ready to scrape</div>
+                    </div>
+
+                    <span class="status-dot-runner status-idle"></span>
                 </div>
+
+                <div class="status-mini-stats">
+                    <div>
+                        <span>{{ stats["total"] or 0 }}</span>
+                        <small>Total leads</small>
+                    </div>
+                </div>
+
+                <form action="/run-scraper" method="post">
+                    <button class="sidebar-run-btn" type="submit">
+                        ▷ Run Scraper
+                    </button>
+                </form>
+                    
             </div>
-
-            <form action="/run-scraper" method="post">
-                <button class="sidebar-run-btn" type="submit">
-                    ▷ Run Scraper
-                </button>
-            </form>
-
         </div>
     </aside>
 

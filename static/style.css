@@ -16,9 +16,17 @@ body {
 
 .sidebar {
     width: 230px;
+    height: 100vh;
     background: #090b10;
     border-right: 1px solid #202635;
     padding: 24px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar nav {
+    margin-bottom: auto;
 }
 
 .sidebar h2 {
@@ -556,6 +564,15 @@ select {
 .status-running {
     background: #22c55e !important;
     box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    margin-top: 16px;
+}
+
+.sidebar-status-card + .sidebar-status-card{
+    margin-top: 16px;
 }
 
 
@@ -1288,7 +1305,6 @@ i[data-lucide] {
 }
 
 .sidebar-status-card {
-    margin-top: auto;
     padding: 16px;
     background: #111827;
     border: 1px solid #263244;
